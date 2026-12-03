@@ -4,4 +4,7 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <style>
   li:has(> input[type="checkbox"]) { list-style: none; }
+  /* Center paragraphs that hold only an image (replaces center-img.js, which centered them after load and caused a jump) */
+  p:has(> img:only-child) { text-align: center; }
+  img { height: auto; }
 </style>

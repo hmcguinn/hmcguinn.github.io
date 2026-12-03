@@ -3,7 +3,7 @@ title: "About Me"
 draft: false
 ---
 
-![me](/img/me-scaled.jpg)
+<p><img src="/img/me-scaled.jpg" alt="me" width="350" height="467"></p>
 
 # it's nice to meet you :)
 

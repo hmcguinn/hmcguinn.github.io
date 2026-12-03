@@ -4,7 +4,7 @@ date: 2022-01-02T22:26:51-05:00
 draft: false
 ---
 
-![me](/img/me-scaled.jpg)
+<p><img src="/img/me-scaled.jpg" alt="me" width="350" height="467"></p>
 
 # it's nice to meet you :)
 
