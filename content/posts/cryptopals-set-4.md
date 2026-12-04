@@ -1,9 +1,10 @@
 ---
 title: "Cryptopals Set 4: Stream crypto and randomness"
 date: 2022-12-28T10:46:02-05:00
-draft: true
+draft: false
 ---
 
+These are my unfinished notes from going through most of Set 4 of [Cryptopals](https://cryptopals.com/sets/4).
 
 ## 25. Break "random access read/write" AES CTR
 > Back to CTR. Encrypt the recovered plaintext from this file (the ECB exercise) under CTR with a random key (for this exercise the key should be unknown to you, but hold on to it).
@@ -205,40 +206,6 @@ This challenge was luckily simple enough! Once you find a SHA-1 implementation o
 def prefix_mac(message):
     return sha1(key + message)
 ```
-## 29. Break a SHA-1 keyed MAC using length extension
-> Secret-prefix SHA-1 MACs are trivially breakable.
-> 
-> The attack on secret-prefix SHA1 relies on the fact that you can take the ouput of SHA-1 and use it as a new starting point for SHA-1, thus taking an arbitrary SHA-1 hash and "feeding it more data".
-> 
-> Since the key precedes the data in secret-prefix, any additional data you feed the SHA-1 hash in this fashion will appear to have been hashed with the secret key.
-> 
-> To carry out the attack, you'll need to account for the fact that SHA-1 is "padded" with the bit-length of the message; your forged message will need to include that padding. We call this "glue padding". The final message you actually forge will be:
-> 
-> ```
-> SHA1(key || original-message || glue-padding || new-message)
-> ```
-> 
-> (where the final padding on the whole constructed message is implied)
-> 
-> Note that to generate the glue padding, you'll need to know the original bit length of the message; the message itself is known to the attacker, but the secret key isn't, so you'll need to guess at it.
-> 
-> This sounds more complicated than it is in practice.
-> 
-> To implement the attack, first write the function that computes the MD padding of an arbitrary message and verify that you're generating the same padding that your SHA-1 implementation is using. This should take you 5-10 minutes.
-> 
-> Now, take the SHA-1 secret-prefix MAC of the message you want to forge --- this is just a SHA-1 hash --- and break it into 32 bit SHA-1 registers (SHA-1 calls them "a", "b", "c", &c).
-> 
-> Modify your SHA-1 implementation so that callers can pass in new values for "a", "b", "c" &c (they normally start at magic numbers). With the registers "fixated", hash the additional data you want to forge.
-> 
-> Using this attack, generate a secret-prefix MAC under a secret key (choose a random word from /usr/share/dict/words or something) of the string:
-> 
-> ```
-> "comment1=cooking%20MCs;userdata=foo;comment2=%20like%20a%20pound%20of%20bacon"
-> ```
-> 
-> Forge a variant of this message that ends with ";admin=true". 
-## 30. Break an MD4 keyed MAC using length extension
-> Second verse, same as the first, but use MD4 instead of SHA-1. Having done this attack once against SHA-1, the MD4 variant should take much less time; mostly just the time you'll spend Googling for an implementation of MD4. 
 ## 31. Implement and break HMAC-SHA1 with an artificial timing leak
 > The psuedocode on Wikipedia should be enough. HMAC is very easy.
 > 
@@ -386,7 +353,3 @@ def attack_hmac(file):
 You'll see the character ``0`` is in our digits list twice. Since we need an average to compare against, we need one extra evaluation for each guess.
 
 This approach works and is fairly straightforward, but does take a while! It took about 30 minutes to recover the HMAC signature.
-## 32. Break HMAC-SHA1 with a slightly less artificial timing leak
-> Reduce the sleep in your "insecure_compare" until your previous solution breaks. (Try 5ms to start.)
-
-> Now break it again. 
