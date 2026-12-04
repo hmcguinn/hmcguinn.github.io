@@ -3,7 +3,7 @@ title: "About me"
 draft: false
 ---
 
-<img class="avatar" src="/img/me-scaled.jpg" alt="me" width="350" height="467">
+<img class="avatar" src="/img/me-scaled.jpg" alt="Houlton on a boardwalk by a marsh" width="350" height="467">
 
 # it's nice to meet you :)
 

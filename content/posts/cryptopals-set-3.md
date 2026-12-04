@@ -54,7 +54,7 @@ Understanding exactly how the CBC padding oracle works took a very long time. Ge
 
 To mount this attack, we'll rely on an oracle that decrypts a ciphertext and tells us whether it has valid padding or not:
 
-```
+```python
 def padding_oracle(ct, iv):
     pt = cbc_decrypt(ct, key, iv)
 
@@ -69,7 +69,7 @@ To reconstruct the intermediate state of a block decryption, we need to XOR in t
 
 Here's how we can mount a padding oracle attack to recover a block. Each iteration, we'll aim to recover the **i'th** last block (starting at 1). To do this, we need the padding to be valid. For example:
 
-```
+```text
 i=1      ...........\x01
 i=2      ........\x02\x02  
 i=3      ....\x03\x02\x02  
@@ -96,7 +96,7 @@ Let's think through how and why this works!
 Our padding oracle takes a ciphertext and an IV. We could do this block by block, modifying the previous block. Or, we can work each block individually, modifying the IV instead. 
 
 Here's a function to recover a block's intermediate state:
-```
+```python
 def decode_block(block):
     i_state = [0]*16
     for i in range(1, 17):
@@ -121,7 +121,7 @@ def decode_block(block):
 
 Using this function, we can recover each block individually. Then, we can recover the plaintext using the intermediate state. As we recover the intermediate state, we'll XOR it with the previous block to recover the plaintext! 
 
-```
+```python
 blocks = list(divide_chunks(ct, 16))
 pt = bytearray()
 for i in range(len(blocks)):
@@ -187,7 +187,7 @@ For our next challenge, we're implementing AES CTR mode. CTR mode is really nice
 
 ![CTR mode](https://upload.wikimedia.org/wikipedia/commons/4/4d/CTR_encryption_2.svg)
 
-```
+```python
 def ctr_mode(pt, key, nonce):
     output = bytearray()
 
@@ -295,7 +295,7 @@ I started to work on this one but decided to skip finishing it after realizing h
 CTR mode with a fixed-nonce is equivalent to repeated-key XOR! Each plaintext is XOR'd against the same keystream, so we can break it in the same way we broke the ciphertexts in [challenge 6](https://cryptopals.com/sets/1/challenges/6).
 
 We start by combining the *i'th* bytes of each ciphertext:
-```
+```python
 max_len = max(cts, key=len)
 
 blocks = [[] for i in range(max_len)]
@@ -306,14 +306,14 @@ for block in cts:
 
 After we have each block, we'll break each one individually as single key XOR. After we've attacked each block, we can combine the results to give us the keystream. By XOR'ing this keystream with each ciphertext, we can then recover the plaintext!
 
-```
+```python
 guessed_key = []
 for block in blocks:
     guessed_key.append(break_single_key_xor(block)[0]) # take only the guessed key
 ```
 
 Since I wrote my ``break_single_key_xor()`` function to return the key as a string, we'll combine each recovered key and convert it to bytes. Then, we can XOR it with each ciphertext to recover the plaintexts!
-```
+```python
 b_guessed_key = bytearray()
 for i in guessed_key:
     b_guessed_key.append(ord(i))
@@ -331,7 +331,7 @@ for block in cts:
 
 This challenge is straightforward using the [psuedocode from Wikipedia](https://en.wikipedia.org/wiki/Mersenne_Twister#Pseudocode):
 
-```
+```python
 # CONSTANTS:
 w, n, m, r = 32, 624, 397, 31
 a = 0x9908b0df
@@ -400,7 +400,7 @@ In this challenge, we're recovering a seed given the first 32 bits of output of 
 
 The challenge asks us to seed the MT using the current unix timestamp + some offset in seconds. We then return the output:
 
-```
+```python
 def seed_and_return():
     unix = int(time.time())
 
@@ -413,7 +413,7 @@ def seed_and_return():
 
 Once we're given this output we want to figure out what the seed is (the unix timestamp + offset). To do this, we try a range around the current timestamp checking if the output is equal. Once it is, we know we've recovered the seed:
 
-```
+```python
 def crack_seed(output):
     unix = int(time.time())
 

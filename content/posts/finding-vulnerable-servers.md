@@ -27,7 +27,7 @@ I started by filtering for exposed database protocols: ``MYSQL``, ``MongoDB``, e
 
 Coincidentally, I had worked on a [HackTheBox](https://arkanoidctf.medium.com/hackthebox-writeup-jerry-aa2b992917a7) that involved an Apache Tomcat server so I have a little familiarity in this area. Visiting the server's page, I was greeted with this:
 
-![homepage](/img/website.png)
+![Default Apache Tomcat 8.0.21 welcome page](/img/website.png)
 
 Pretty standard for an unconfigured server, but the version ``8.0.21`` is promising. A quick google reveals that Tomcat 8.0.x reached [end-of-life](https://tomcat.apache.org/tomcat-80-eol.html) in **June 2018!** 
 
@@ -39,7 +39,7 @@ Tomcat 8.0.21 is vulnerable to [CVE-2015-5345](https://nvd.nist.gov/vuln/detail/
 
 Confirming the server's vulnerability is as simple as running: ``curl -I -k <IP>/WEB-INF``
 
-```
+```text
 ➜  curl -I -k https://<IP>:7443/WEB-INF
 
 HTTP/1.1 302 Found
@@ -52,7 +52,7 @@ Content-Type: text/plain
 
 Due to the bug, the server improperly responds with a ``302 Found`` instead of a ``404 Not Found``. The proper behaviour can be seen by running: ``curl -I -k <IP>/WEB-INF/``
 
-```
+```text
 ➜  curl -I -k https://<IP>:7443/WEB-INF/
 
 HTTP/1.1 404 Not Found

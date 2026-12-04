@@ -34,7 +34,7 @@ I followed [this guide from RTL-SDR.com](https://www.rtl-sdr.com/cheap-and-easy-
 
 I connected my RTL-SDR to the LNA directly and connected the LNA to the parabolic dish. The SDR was then connected to my raspberry pi using a USB->USB cable. 
 
-![setup](/img/setup-scaled.jpg)
+![Wire-grid parabolic dish antenna on an outdoor chair, cabled to an LNA and an RTL-SDR](/img/setup-scaled.jpg)
 
 # Software
 
@@ -60,7 +60,7 @@ I'd like to automatically make observations when some portion of the Milky Way i
 
 First, I need to get the right ascension and declination to figure out where in the sky our radio telescope is pointing. To make things simple, I can assume the telescope is pointing straight upwards.  
 
-```
+```python
 altitude = 90
 azimuth = 0
 ra, dec = virgo.equatorial(altitude,azimuth,latitude,longitude)
@@ -68,25 +68,25 @@ ra, dec = virgo.equatorial(altitude,azimuth,latitude,longitude)
 
 Once I know where in the sky the telescope is looking, I want to translate this to where it's looking relative to the galactic plane.
 
-```
+```python
 _ , latitude = virgo.galactic(coords[0],coords[1])
 ```
 
 Because the telescope is pointing straight up, I'm only concerned with the latitude. It has a beamwidth of approximately 8 degrees so I want to observe if:
 
-```
+```python
 latitude > -8/2 and latitude < 8/2
 ```
 
 This only takes into account the center of the galactic coordinates, the Milky Way has an apparent width of around ~30 degrees. I can adjust the observation condition to:
 
-```
+```python
 latitude >= -30/2 and latitude <= 30/2
 ```
 
 Putting it all together, this is the script I used to automate my observatory.
 
-```
+```python
 import virgo
 from datetime import datetime
 from subprocess import Popen
@@ -151,7 +151,7 @@ finally:
 
 Run it every 5 minutes with cron and you have an automated backyard radio observatory!
 
-```
+```bash
 crontab -e
 */5 * * * * ~/radio_astro/observe.py
 ```

@@ -30,7 +30,7 @@ This is a walkthrough of how I've approached the challenges in Set 1!
 
 
 The challenges start off fairly simple. For this one, we'll just convert this hex-encoded string to a b64-encoded string. The challenge wants us to operate on raw bytes, so we'll first have to convert the hex-encoded-string to bytes:
-```
+```python
 import base64
 
 def hex_to_bytes(s):
@@ -72,7 +72,7 @@ Looks good!
 Next up is to XOR two byte buffers together. The challenge input is given as a hex string, so like last time, we'll have to convert this to bytes first. Luckily we just wrote a function to do that!
 
 
-```
+```python
 def xor(b1, b2):
     xord = bytearray(min(len(b1), len(b2)))
     for i in range(min(len(b1), len(b2))):
@@ -104,12 +104,12 @@ xord = xor(b1, b2)
 
 We're given a hex encoded string that's been XOR'd with an unknown key.
 
-```
+```python
 ciphertext = hex_to_bytes("1b37373331363f78151b7f2b783431333d78397828372d363c78373e783a393b3736")
 ```
 
 Our algorithm is fairly simple, we'll try XOR'ing all possible keys with our ciphertext. We know it's a single character, so there are only 2^8 possible keys. We can then score the result to see which are most likely.
-```
+```python
 def detect_xor(ct):
     candidates = []
     for i in range(256):
@@ -127,7 +127,7 @@ def detect_xor(ct):
 
 To score our messages, we assume that it consists of mostly lowercase characters and spaces. The one with the most lowercase characters and spaces is our plaintext!
 
-```
+```python
 plain = detect_xor(ciphertext)[1:]
 # (bytearray(b"Cooking MC\'s like a pound of bacon"), 'X')
 ```
@@ -144,7 +144,7 @@ Here, the key our ciphertext was XOR'd with was the character 'X'.
 
 This challenge is pretty similar to the previous one. We're given a number of strings, one of which was "encrypted" by single-character XOR. Using the detect_xor() function we wrote for the last challenge, we can try each line individually.
 
-```
+```python
 with open('detect_xor.txt') as f:
     lines = f.readlines()
 
@@ -188,7 +188,7 @@ Again, we're making a similar assumption that the most likely plaintext has the 
 Let's implement a very secure cipher!
 
 
-```
+```python
 pt = "Burning 'em, if you ain't quick and nimble\nI go crazy when I hear a cymbal".encode('ascii')
 key = "ICE".encode('ascii')
 
@@ -225,7 +225,7 @@ This is the trickiest challenge so far. Luckily, we're given pretty specific ste
 
 Let's start by writing a function to calculate the hamming distance:
 
-```
+```python
 def hamming_dist(b1, b2):
     diff = 0
     for i in range(min(len(b1[i]), len(b2[i]))):
@@ -248,7 +248,7 @@ hamming_distance = hamming_dist(s1, s2)
 To figure out the keysize, we can apply our detect_xor() function from challenge 4. I found that it worked better when I average a couple hamming distances, rather than just the first two ciphertexts.
 
 
-```
+```python
 min_hamming = 10000
 guessed_size = 0
 distances = []
@@ -270,7 +270,7 @@ print(guessed_size)
 
 Next for each keysize, we'll splice together the ciphertexts and break it as single-character XOR! We have this helper function courtesy of [geeks for geeks](https://www.geeksforgeeks.org/break-list-chunks-size-n-python/) that splits a list into chunks of length n. We'll also write a quick helper function using our logic from challenge 3 to score the likelihood a decoded plaintext is valid.
 
-```
+```python
 def divide_chunks(c, n):
     for i in range(0, len(c), n):
         yield c[i:i + n]
@@ -292,7 +292,7 @@ The steps to break:
 4. Decrypt ciphertext using guessed key
 5. Score decoded plaintexts by likelihood
 
-```
+```python
 plaintexts = []
 for _, keysize in distances:
     split = list(divide_chunks(ct, keysize))
@@ -333,7 +333,7 @@ key = plaintexts[-1][2]
 
 For this challenge, we're implementing AES in ECB mode.
 
-```
+```python
 with open('encrypted-cbc.txt') as f:
     file = base64.b64decode(f.read())
 
@@ -343,7 +343,7 @@ key = "YELLOW SUBMARINE".encode('ascii')
 Let's write two functions to ECB encrypt/decrypt. Since I'm using Pyca's [Cryptography library](https://cryptography.io/en/latest/), I need to pad the plaintext to a multiple of the blocksize. For this specific challenge our ciphertext is already a multiple of the blocksize, so we can leave that out for now.
 
 
-```
+```python
 def ecb_encrypt(pt, key):
     cipher = Cipher(algorithms.AES(key), modes.ECB())
     encryptor = cipher.encryptor()
@@ -371,7 +371,7 @@ pt = ecb_decrypt(file, key)
 For this challenge, we're detecting which ciphertext has been encrypted with ECB. To do this, we'll make the assumption that there is some repeating block of plaintext and therefore a repeating block of ciphertext too!
 
 First, we'll read in the file and convert the hex-encoded string to bytes.
-```
+```python
 with open('8.txt') as f:
     lines = f.readlines()
 
@@ -382,7 +382,7 @@ for line in lines:
 
 Next, we'll check each ciphertext for a repeating block:
 
-```
+```python
 encrypted = None
 for i in arr:
     s = set()

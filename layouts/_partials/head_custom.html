@@ -3,7 +3,11 @@
 <meta property="og:description" content="{{ $desc }}">
 <meta name="twitter:description" content="{{ $desc }}">
 {{ partial "opengraph.html" . }}
-{{ partial "twitter_cards.html" . }}
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ .Title }}">
+{{ with site.Params.images }}<meta name="twitter:image" content="{{ index . 0 | absURL }}">{{ end }}
+{{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">{{ end }}
+<link rel="stylesheet" href="/css/syntax.css">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/favicon.png">
@@ -49,6 +53,14 @@
   .toc summary { cursor: pointer; font-weight: bold; }
   .toc ul { margin: 0.3em 0 0.3em 1.2em; padding: 0; }
   .toc li { margin: 0.1em 0; }
+  /* Skip empty levels when a post's headings start below h2 */
+  .toc li:not(:has(> a)) { list-style: none; }
+  .toc li:not(:has(> a)) > ul { margin-left: 0; }
+  /* Heading link icons, shown on hover */
+  .anchor { margin-left: 0.3em; color: #999; text-decoration: none; font-weight: normal; opacity: 0; }
+  :is(h1, h2, h3, h4, h5, h6):hover .anchor, .anchor:focus { opacity: 1; }
+  /* Code blocks: let the highlighter color the background */
+  .highlight pre { padding: 0.8em 1em; border-radius: 6px; box-shadow: none; }
   /* Dark mode follows the system setting */
   @media (prefers-color-scheme: dark) {
     body { background: #1b1b1d; color: #e2e2e2; }

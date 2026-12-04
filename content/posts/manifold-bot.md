@@ -29,7 +29,7 @@ The market selection logic is pretty crude. I limited it to the 15 most recent m
 
 An example API response with market's information [looks like this](https://docs.manifold.markets/api#get-v0markets):
 
-```
+```json
 [
 	{
 	  "id": "A2NuS86yps",
@@ -70,7 +70,7 @@ The core of the bot is passing each market's information to `o1` / `gpt-4o` to g
 
 For each market, we pass the relevant information to both models with this prompt:
 
-```
+```text
 Analyze this prediction market question and estimate the probability of it resolving to YES.
 Consider all available information and provide a numerical probability between 0 and 1.
 
@@ -96,7 +96,7 @@ The decision algorithm has two criterion:
 
 This double-check system helps filter out noisy predictions and focuses on markets with significant mispricing:
 
-```
+```python
 MIN_PROBABILITY_DIFFERENCE = 0.30  # Only bet when 30% different from market
 MAX_PROB_DIFFERENCE = 0.1  # Models must agree within 10%
 
@@ -153,7 +153,7 @@ return successful_bets
 
 This [bot](https://manifold.markets/SlicerBot) has been running for ~2 months and has grown its mana from the initial 100 to 1000- a 10x increase. While not amazing, seeing it generate consistent mana has been pretty cool.
 
-![mana](/img/manifold-mana.png)
+![SlicerBot’s Manifold portfolio: 1,000 mana net worth, climbing steadily from late January to March](/img/manifold-mana.png)
 
 #### Most profitable bets 
 

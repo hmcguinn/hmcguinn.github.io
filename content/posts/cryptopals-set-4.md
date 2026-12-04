@@ -15,7 +15,7 @@ draft: true
 > Recover the original plaintext. 
 
 For this challenge, we will mount a chosen-plaintext attack on a CTR mode ciphertext with an unknown key. Since CTR mode works by XOR'ing the keystream with the plaintext, if we control the plaintext we can recover the keystream and then ultimately obtain the plaintext!
-```
+```python
 pt = "I'm back and I'm ringin' the bell \nA rockin' on the mike while the fly girls yell \nIn ecstasy in the back of me \nWell that's my DJ Deshay cuttin' all them Z's \nHittin' hard and the girlies goin' crazy \nVanilla's on the mike, man I'm not lazy. \n\nI'm lettin' my drug kick in \nIt controls my mouth and I begin \nTo just let it flow, let my concepts go \nMy posse's to the side yellin', Go Vanilla Go! \n\nSmooth 'cause that's the way I will be \nAnd if you don't give a damn, then \nWhy you starin' at me \nSo get off 'cause I control the stage \nThere's no dissin' allowed \nI'm in my own phase \nThe girlies sa y they love me and that is ok \nAnd I can dance better than any kid n' play \n\nStage 2 -- Yea the one ya' wanna listen to \nIt's off my head so let the beat play through \nSo I can funk it up and make it sound good \n1-2-3 Yo -- Knock on some wood \nFor good luck, I like my rhymes atrocious \nSupercalafragilisticexpialidocious \nI'm an effect and that you can bet \nI can take a fly girl and make her wet. \n\nI'm like Samson -- Samson to Delilah \nThere's no denyin', You can try to hang \nBut you'll keep tryin' to get my style \nOver and over, practice makes perfect \nBut not if you're a loafer. \n\nYou'll get nowhere, no place, no time, no girls \nSoon -- Oh my God, homebody, you probably eat \nSpaghetti with a spoon! Come on and say it! \n\nVIP. Vanilla Ice yep, yep, I'm comin' hard like a rhino \nIntoxicating so you stagger like a wino \nSo punks stop trying and girl stop cryin' \nVanilla Ice is sellin' and you people are buyin' \n'Cause why the freaks are jockin' like Crazy Glue \nMovin' and groovin' trying to sing along \nAll through the ghetto groovin' this here song \nNow you're amazed by the VIP posse. \n\nSteppin' so hard like a German Nazi \nStartled by the bases hittin' ground \nThere's no trippin' on mine, I'm just gettin' down \nSparkamatic, I'm hangin' tight like a fanatic \nYou trapped me once and I thought that \nYou might have it \nSo step down and lend me your ear \n'89 in my time! You, '90 is my year. \n\nYou're weakenin' fast, YO! and I can tell it \nYour body's gettin' hot, so, so I can smell it \nSo don't be mad and don't be sad \n'Cause the lyrics belong to ICE, You can call me Dad \nYou're pitchin' a fit, so step back and endure \nLet the witch doctor, Ice, do the dance to cure \nSo come up close and don't be square \nYou wanna battle me -- Anytime, anywhere \n\nYou thought that I was weak, Boy, you're dead wrong \nSo come on, everybody and sing this song \n\nSay -- Play that funky music Say, go white boy, go white boy go \nplay that funky music Go white boy, go white boy, go \nLay down and boogie and play that funky music till you die. \n\nPlay that funky music Come on, Come on, let me hear \nPlay that funky music white boy you say it, say it \nPlay that funky music A little louder now \nPlay that funky music, white boy Come on, Come on, Come on \nPlay that funky music".encode('ascii')
 key = os.urandom(16)
 nonce = 0
@@ -37,13 +37,13 @@ def edit(ct, key, offset, new_text):
 
 Our edit function replaces the ciphertext at ``offset`` with the new encrypted ciphertext. We have:
 
-```
+```python
 new_ct = keystream ^ new_plaintext
 ```
 
 If the new plaintext is all zeros, the ciphertext will just be the keystream. Once we have the keystream, we can XOR it with the original ciphertext to recover the original plaintext!
 
-```
+```python
 original_ct = encrypt()
 
 null_block = ('\x00'*len(ct)).encode('ascii')
@@ -68,13 +68,13 @@ The attack works the same way as the CBC bitflipping attack, except instead of m
 
 Now let's write a function to bitflip admin in! Our crafted plaintext is:
 
-```
+```text
 b'comment1%3Dcooking%2520MCs%3Buserdata%3DAAAAAAAAAAAAAAAAAAAA%3Bcomment2%3D%2520like%2520a%2520pound%2520of%2520bacon'
 ```
 
 We know that we'll have a block consisting of just ``AAAAA``. This is what we're interested in changing and it's in the 4th block (bytes 48-64). We want to cancel out this block, and insert ``;admin=true`` into the ciphertext. Here's how we can:
 
-```
+```python
 string = "AAAAAAAAAAAAAAAA"
 goal_string = ";admin=true;AAAA"
 
@@ -83,7 +83,7 @@ goal_string = string ^ string ^ goal_string
 
 When XOR'd, the original string will cancel out leaving us with just the goal string!
 
-```
+```python
 def bitflip_decrypt(ct):
     global string
     goal_string = (";admin=true;AAAA").encode('ascii') # block length (16 bytes)
@@ -97,7 +97,7 @@ def bitflip_decrypt(ct):
 ```
 
 Our ``bitflip_encrypt`` function is the same as [challenge 16](https://hmcguinn.com/posts/cryptopals-set-2/) except using CTR mode.
-```
+```python
 ct = bitflip_encrypt(string)
 detected = bitflip_decrypt(ct)
 # True
@@ -137,7 +137,7 @@ CTR mode, just like CBC mode, has no ciphertext integrity and is vulnerable to t
 
 For this challenge, we decrypt a CBC encrypted ciphertext raising an error that returns the decrypted plaintext if a non-ASCII value is detected.
 
-```
+```python
 def decrypt(ct):
     pt = no_pad_cbc_decrypt(ct, key, iv)
 
@@ -150,19 +150,19 @@ def decrypt(ct):
 
 We encrypt using the same function as [challenge 16](https://cryptopals.com/sets/2/challenges/16), but with the IV set to the key.
 
-```
+```python
 ct = encrypt(string)
 ```
 
 By modifying the ciphertext so the second block becomes all 0's, we can recover the key!
 
-```
+```python
 modified_ct = ct[:16] + bytearray(('\x00'*16).encode('ascii')) + ct[:16]  
 ```
 
 If we get an error (we should!) we can recover the key:
 
-```
+```python
 error, pt = decrypt(ct)
 if error:
     recovered_key = xor(pt[32:48], pt[:16])
@@ -171,7 +171,7 @@ if error:
 
 The reason this works: 
 
-```
+```text
 p_1 = IV ^ D(c_1)  
 p_3 = 0 ^ D(c_1) = D(c_1)
 
@@ -201,7 +201,7 @@ The IV is the same as the key which we recover with the above!
 
 This challenge was luckily simple enough! Once you find a SHA-1 implementation online (or dive into the [RFC](https://www.rfc-editor.org/rfc/rfc3174) and roll your own crypto) we implement:
 
-```
+```python
 def prefix_mac(message):
     return sha1(key + message)
 ```
@@ -261,7 +261,7 @@ def prefix_mac(message):
 This challenge doesn't take advantage of a flaw in SHA1, but instead attacks the timing side channel that checks if the HMAC is correct. Getting this challenge exactly right is a little finicky as the timing over the network is sensitive!
 
 We can start by implementing [HMAC-SHA1](https://en.wikipedia.org/wiki/HMAC#Implementation):
-```
+```python
 def hmac(key, msg, blockSize=64, output=20):
     block_sized_key = computeBlockSizedKey(key, blockSize)
 
@@ -283,7 +283,7 @@ Next, let's setup our web server. I chose to use [web.py](https://webpy.org/) si
 
 It all fits into a single file which is nice!
 
-```
+```python
 import sha_hmac
 import os
 
@@ -346,7 +346,7 @@ When I first tried this, it got about half-way through before getting a characte
 
 Taking the average is a good idea, but is still influenced by outliers. If one request takes way too long, it'll skew the average even if the rest were normal. This could overwhelm the valid guess that did take slightly longer but had a lower average due to the outlier! We could get fancy with statistics, but I decided to try each guess 5 times and throw out the slowest and fastest time. It looks like this:
 
-```
+```python
 def average_times(file, signature):
     tries = 5
     arr = []
@@ -360,7 +360,7 @@ def average_times(file, signature):
 
 Using that, we build this function to recover the HMAC signature!
 
-```
+```python
 def attack_hmac(file):
     forged_sig = ""
     unknown_len = 39

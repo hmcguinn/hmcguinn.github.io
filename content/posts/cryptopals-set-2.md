@@ -27,7 +27,7 @@ Continuing with [Cryptopals](https://cryptopals.com/), the second set focuses on
 
 [Wikipedia](https://en.wikipedia.org/wiki/Padding_(cryptography)#PKCS#5_and_PKCS#7) is pretty clear on how to implement PKCS#7. At first, I missed that if the unpadded text is a multiple of the block length, an extra block is added at the end!
 
-```
+```python
 def pad(unpadded, block_len):
     to_pad = (block_len - len(unpadded)) if len(unpadded) % block_len != 0 else block_len
     padded = bytearray(unpadded)
@@ -50,7 +50,7 @@ def pad(unpadded, block_len):
 
 Implementing CBC mode is the first challenge where it starts to get a bit more complex. We'll write an encryption and a decryption function, making sure that we pad the blocks to 16-bytes. Also, since we already wrote an ECB encrypt/decrypt functions, we'll leverage those.
 
-```
+```python
 def cbc_encrypt(pt, key, iv):
     padded = pad(pt, len(pt) + (16 - len(pt) % 16)) # pad to next multiple of 16
     blocks = list(divide_chunks(padded, 16))
@@ -68,7 +68,7 @@ def cbc_encrypt(pt, key, iv):
 
 Decrypt is almost identical, except we unpad at the end:
 
-```
+```python
 def cbc_decrypt(ct, key, iv):
     blocks = list(divide_chunks(ct, 16))
 
@@ -108,7 +108,7 @@ Now we're really starting to get into it! This challenge relies on the hamming_d
 
 Let's start off with our function to encrypt a ciphertext using either ECB or CBC.
 
-```
+```python
 def encrypt_rand(data):
     key = gen_key()
     before, after = random.randint(5, 10), random.randint(5, 10)
@@ -132,7 +132,7 @@ One thing to note, for ECB mode we're encrypting the padded plaintext while for 
 
 Next, let's write our oracle. The approach is somewhat similar to challenge 8, where the presence of a repeated block definitely means ECB was used. We want to see if we can get better than that though!
 
-```
+```python
 def oracle(ct, pt):
     chunks = list(divide_chunks(ct, 16))
     s = set()
@@ -192,7 +192,7 @@ As an aside, there's an awesome, Warholesque ECB Tux image I found [here.](https
 
 Let's start by picking a random key to encrypt everything under and writing a function to give us encrypted ciphertexts:
 
-```
+```python
 b64 = "Um9sbGluJyBpbiBteSA1LjAKV2l0aCBteSByYWctdG9wIGRvd24gc28gbXkgaGFpciBjYW4gYmxvdwpUaGUgZ2lybGllcyBvbiBzdGFuZGJ5IHdhdmluZyBqdXN0IHRvIHNheSBoaQpEaWQgeW91IHN0b3A/IE5vLCBJIGp1c3QgZHJvdmUgYnkK"
 p_b64 = base64.b64decode(b64)
 rand_key = os.urandom(16)
@@ -211,7 +211,7 @@ To decode a block, we'll follow this algorithm:
 4. We can match the received ciphertext to see what the 16th byte was! We now know the first byte of the unknown string
 5. Repeat, creating a 14 byte plaintext + our decoded byte
 
-```
+```python
 def guess_block(index, prev):
     plaintext = prev
     for j in range(15, -1, -1):
@@ -236,7 +236,7 @@ def guess_block(index, prev):
 
 Using this function, we can decode the 9 blocks of the unknown string. To each block, we'll pass in what we've decoded up until now.
 
-```
+```python
 decoded = ''
 for i in range(0, 9):
     decoded = guess_block(i, decoded)
@@ -299,7 +299,7 @@ In our 13th challenge, we'll be taking advantage of the fact that ECB has no cip
 
 Let's start by writing our ``encode_profile()`` and ``parse()`` function. 
 
-```
+```python
 def parse(unparsed):
     key_values = unparsed.split("&")
 
@@ -324,7 +324,7 @@ There are better ways to strip the encoding characters, but this is good enough 
 To make our testing easier, we want to encrypt and decrypt a profile under a fixed key:
 
 
-```
+```python
 key = os.urandom(16)
 
 def encrypt_under_key(profile):
@@ -341,14 +341,14 @@ def decrypt_under_key(ct, key):
 
 Our objective is to get a profile with the role admin. To do this, we'll need to get an encrypted block of role=admin and then splice it into our new ciphertext. Let's look at how we're constructing the plaintext to be encrypted:
 
-```
+```python
     return "email=" + profile + "&uid=10&role=user"
 ```
 
 We have control only over the email profile name. We want to have the plaintext end with "role=admin". To do this, we'll pass in a profile with text "role=admin" crafted so that it is in its own block. Since this is also the last block, we'll need sufficient padding so that it decrypts successfully.
 
 
-```
+```text
   |   6 bytes  +   10 bytes    |   6 bytes + 10 bytes   |      16 bytes         |    1 byte + 15 bytes   |
   |   "email=" + "AAAAAAAAAA"  |    "admin" + '\x0A'*10 |  "&uid=10&role=use"   |     "r" + '\x0f'*15    |
   |       first block          |       second block     |     third block       |        fourth block    |
@@ -358,7 +358,7 @@ We pad the beginning of our string with A's so that our admin string ends up in 
 
 Now let's craft our goal ciphertext. The important part is that we have "user" end up in its own block.
 
-```
+```text
   | 6 bytes  + X bytes +   13 bytes      |   4 bytes        |
   | "email=" + profile + "&uid=10&role=" |    "user"        |
   |        first blocks                  |   last block     |
@@ -367,14 +367,14 @@ Now let's craft our goal ciphertext. The important part is that we have "user" e
 To do this, we need the first blocks to be a multiple of 16. 6 + 13 = 19. So we need to craft a message of 13 bytes!
 
 Let's set our email to:
-```
+```python
 profile = "foooo@bar.com" # 13 bytes
 ```
 
 Now we can splice our last block onto this!
 
 
-```
+```python
 profile = "foooo@bar.com"
 ct1 = encrypt_under_key(profile)
 
@@ -416,7 +416,7 @@ I was originally a little confused on how to approach this problem. If we genera
 
 We already have the code to do byte-at-a-time ECB decryption from challenge 12. The only complication, is we don't know how many bytes we need to be 1-byte short of a block. Once we learn the prefix length, we can approach the challenge just like 12.
 
-```
+```python
 def decode_length():
     for i in range(48):
         pt = ("A"*i).encode('ascii')
@@ -432,7 +432,7 @@ def decode_length():
 
 The idea here is to add bytes until we see a repeated ECB ciphertext block. If we see a repeat, we know that there are some bytes filling up the padding block and then 32 bytes of "A". So, if we've added `i` blocks of padding to get a repeated block, that must mean there is (16 - i) % 16 blocks of prefix!
 
-```
+```text
   |  random prefix      padding      |  "A"*16   |   "A"*16  |
   |  ..............   (16 - i) % 16  |    16     |    16     |
 ```
@@ -470,7 +470,7 @@ Know that we know the length of the prefix, we just pad the first block of our p
 For this challenge, we're extending our PKCS#7 padding from challenge 9 to throw exceptions on invalid padding.
 
 
-```
+```python
 def safe_unpad(padded):
     to_unpad = None
     if type(padded) != bytearray:
@@ -536,7 +536,7 @@ Similar to the ECB cut-and-paste, this is another attack on ciphertext integrity
 The challenge asks us to place our text in between a suffix and a prefix, let's do that:
 
 
-```
+```python
 from urllib.parse import quote
 
 prefix = "comment1=cooking%20MCs;userdata="
@@ -557,7 +557,7 @@ Next, let's figure out how we can decrypt it so that we get our target string. C
 
 
 
-```
+```python
 def bitflip_decrypt(ct):
     goal_string = ";admin=true;AAAA".encode('ascii')
     known_plaintext = known_plaintext.encode('ascii')
