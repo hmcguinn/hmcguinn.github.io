@@ -2,6 +2,7 @@
 title: "Automated backyard hydrogen line astronomy"
 date: 2022-01-02T23:19:26-05:00
 draft: false
+math: true
 ---
 
 I've been interested in astronomy and space since I was a kid, but never really did much with it. During my internship at [Georgia Tech Research Institute](https://gtri.gatech.edu/), I learned to use a software-defined radio to investigate vulnerabilities in an IOT camera's over-the-air communication protocol. Reading [this post](https://www.rtl-sdr.com/detecting-pulsars-rotating-neutron-stars-with-an-rtl-sdr/) on using an SDR to detect pulsars inspired me. What else could you detect with one? Being interested in both astronomy and SDRs, this project naturally followed. 

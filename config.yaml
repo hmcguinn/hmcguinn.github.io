@@ -30,10 +30,13 @@ menu:
 
 
 params:
-  description: "A website built using Hugo and Xmin"
+  description: "Houlton McGuinn's personal blog"
   footer: "&copy; [Houlton McGuinn](https://hmcguinn.com) 2020 -- {Year} | [Github](https://github.com/hmcguinn)"
 
 markup:
+  tableOfContents:
+    startLevel: 2
+    endLevel: 5
   highlight:
     codeFences: false
   goldmark:

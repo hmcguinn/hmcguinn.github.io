@@ -2,6 +2,7 @@
 title: "Security and disaster recovery recommendations for family and friends"
 date: 2026-12-02T23:00:00-08:00
 draft: false
+toc: true
 ---
 
 

@@ -1,4 +1,9 @@
-{{ with .Params.description }}<meta name="description" content="{{ . }}">{{ end }}
+{{ $desc := .Params.description }}{{ if not $desc }}{{ if .IsPage }}{{ $desc = .Summary | plainify | htmlUnescape | truncate 160 }}{{ else }}{{ $desc = site.Params.description }}{{ end }}{{ end }}
+<meta name="description" content="{{ $desc }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta name="twitter:description" content="{{ $desc }}">
+{{ partial "opengraph.html" . }}
+{{ partial "twitter_cards.html" . }}
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/favicon.png">
@@ -31,6 +36,31 @@
   /* Center paragraphs that hold only an image (replaces center-img.js, which centered them after load and caused a jump) */
   p:has(> img:only-child) { text-align: center; }
   img { height: auto; }
+  /* Was /themes/custom.css, loaded late in the footer */
+  .title { font-size: 1.1em; line-height: 1; }
+  /* Nav: small gaps between buttons, wraps on narrow screens */
+  .menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; }
+  /* Simpler post header: left-aligned title with a quiet date line */
+  .article-meta { background: none; padding: 0; border-radius: 0; text-align: left; }
+  .article-meta h1 { margin: 0.4em 0 0.2em; }
+  .article-meta .date { font-size: 0.8em; font-weight: normal; color: #666; margin: 0; }
+  /* Table of contents (posts with toc: true) */
+  .toc { border: 1px solid #ddd; border-radius: 6px; padding: 0.5em 1em; margin: 0 0 1.5em; font-size: 0.92em; }
+  .toc summary { cursor: pointer; font-weight: bold; }
+  .toc ul { margin: 0.3em 0 0.3em 1.2em; padding: 0; }
+  .toc li { margin: 0.1em 0; }
+  /* Dark mode follows the system setting */
+  @media (prefers-color-scheme: dark) {
+    body { background: #1b1b1d; color: #e2e2e2; }
+    a, .menu a { color: #8fb4ff; text-decoration-color: rgba(143, 180, 255, 0.4); }
+    .menu a { background: #2a2a2e; }
+    .article-meta .date { color: #9a9a9a; }
+    code { background: #2a2a2e; }
+    pre { border-color: #3a3a3e; box-shadow: none; }
+    blockquote { background: #242427; border-left-color: #555; }
+    hr { color: #444; }
+    .toc { border-color: #3a3a3e; }
+  }
   /* Profile photo: small and to the right of the intro; stacked and centered on phones */
   .avatar { float: right; width: 190px; margin: 0.4em 0 1em 1.5em; border-radius: 6px; }
   h3 { clear: both; }
