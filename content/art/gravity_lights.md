@@ -1,5 +1,5 @@
 ---
-title: "Gravity Lights"
+title: "Gravity lights"
 date: 2022-06-11T21:26:51-05:00
 draft: false
 ---

@@ -1,5 +1,5 @@
 ---
-title: "Things I Like"
+title: "Things I like"
 draft: false
 ---
 # Music

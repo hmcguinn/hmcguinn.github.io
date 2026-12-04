@@ -1,5 +1,5 @@
 ---
-title: "A Cryptographic Dead Person's Switch"
+title: "A cryptographic dead person's switch"
 date: 2022-05-27T00:02:50-08:00
 draft: false
 ---

@@ -1,5 +1,5 @@
 ---
-title: "Colorful Shapes"
+title: "Colorful shapes"
 date: 2022-06-11T19:26:51-05:00
 draft: false
 ---

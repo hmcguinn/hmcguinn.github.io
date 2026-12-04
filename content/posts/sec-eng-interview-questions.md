@@ -1,5 +1,5 @@
 ---
-title: "Security Engineer Interview Questions & Answers"
+title: "Security engineer interview questions & answers"
 date: 2025-05-22T20:38:34-05:00
 draft: false
 description: "(Un)-fortunately, there's no standardized Leetcode-esque interview process for security engineers. There are online resources for security engineer interview questions, but I found them too high level compared to interviews I've been in. This is my attempt to collate some interesting questions + answers all in one place!"

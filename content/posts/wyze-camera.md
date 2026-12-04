@@ -1,5 +1,5 @@
 ---
-title: "Reverse Engineering Wyze IoT Cameras"
+title: "Reverse engineering Wyze IoT cameras"
 date: 2021-06-10T05:51:05-08:00
 draft: false
 ---

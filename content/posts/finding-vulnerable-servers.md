@@ -1,5 +1,5 @@
 ---
-title: "Finding Vulnerable DoD Apache Tomcat Servers"
+title: "Finding vulnerable DoD Apache Tomcat servers"
 date: 2024-08-09T20:00:00-05:00
 draft: true
 ---

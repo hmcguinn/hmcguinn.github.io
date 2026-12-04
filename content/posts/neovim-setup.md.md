@@ -1,5 +1,5 @@
 ---
-title: My Neovim Setup
+title: My Neovim setup
 draft: true
 date: 2025-08-23
 ---

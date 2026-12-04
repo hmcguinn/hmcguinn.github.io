@@ -1,5 +1,5 @@
 ---
-title: "College Reflection"
+title: "College reflection"
 date: 2022-11-15T13:02:38-05:00
 draft: true
 ---

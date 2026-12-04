@@ -1,5 +1,5 @@
 ---
-title: "Robohunter: a Machine Learning Framework for Batch Analytics"
+title: "Robohunter: A machine learning framework for batch analytics"
 date: 2020-08-01T05:57:43-08:00
 draft: false
 ---

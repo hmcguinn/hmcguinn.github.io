@@ -1,5 +1,5 @@
 ---
-title: "Automated Backyard Hydrogen Line Astronomy"
+title: "Automated backyard hydrogen line astronomy"
 date: 2022-01-02T23:19:26-05:00
 draft: false
 ---
